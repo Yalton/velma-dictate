@@ -1,0 +1,154 @@
+# arc architecture registry (SPEC.md, "Registry schema").
+# Source of truth for concepts, boundaries, flags and removals. After editing,
+# run 'arc validate' and 'arc render'.
+version: 1
+
+system:
+  name: "velma-dictate"
+  summary: |
+    Push-to-talk dictation for GNOME on Wayland. A Python daemon watches the
+    trigger key (Right Ctrl), records audio while it is held, sends the clip to a
+    Whisper/Parakeet transcription endpoint, and types the text into the focused
+    window through a uinput virtual keyboard. An optional GNOME Shell extension
+    shows daemon state and history over D-Bus.
+
+# Things this system deliberately does not do; triage matches keywords.
+#   - id: no-web-ui
+#     text: No browser UI; operators use the CLI.
+#     keywords: [web ui, dashboard, frontend]
+non_goals: []
+
+# Files never subject to placement checks.
+ignore:
+  - "**/*_test.go"
+  - "**/testdata/**"
+  - "**/test_*.py"
+  - "**/*_test.py"
+  - "**/conftest.py"
+  - "**/*.test.ts"
+  - "**/*.spec.ts"
+  - "**/*.test.tsx"
+  - "**/*.spec.tsx"
+  - "**/*.test.js"
+  - "**/*.spec.js"
+  - "**/__tests__/**"
+  - "**/*Tests.cs"
+  - "**/*Test.cs"
+  - "**/Tests/**"
+  - "**/test_*.gd"
+  - "**/*_test.gd"
+  - "vendor/**"
+  - "node_modules/**"
+  - "**/node_modules/**"
+  - "**/__pycache__/**"
+  - "architecture/**"
+  - "likec4.config.json"
+  - "docs/**"
+  - "*.md"
+  - "README*"
+  - "LICENSE*"
+  - ".arch/**"
+  - ".beads/**"
+  - ".beads.*/**"
+  - ".worktrees/**"
+  - ".claude/**"
+  - ".codex/**"
+  - ".opencode/**"
+  - ".agents/**"
+  - ".gemini/**"
+  - ".serena/**"
+  - ".github/**"
+  - ".gitea/**"
+  - ".forgejo/**"
+  - ".gitignore"
+  - ".gitattributes"
+  - ".fleet.json"
+  - ".deploy.json"
+  - ".vapula/**"
+  - ".env.example"
+  - "*.example.yaml"
+  - "Dockerfile*"
+  - "compose*.yaml"
+  - "compose*.yml"
+  - "docker-compose*.yml"
+  - "Makefile"
+  - "Justfile"
+  - "go.mod"
+  - "go.sum"
+  - "pyproject.toml"
+  - "uv.lock"
+  - "Cargo.toml"
+  - "Cargo.lock"
+  - "package.json"
+  - "package-lock.json"
+  - "pnpm-lock.yaml"
+  - "tsconfig*.json"
+  - "*.csproj"
+  - "*.sln"
+  - "project.godot"
+  - "**/*.uid"
+  - "**/*.import"
+
+# One entry per domain concept. Each file may be owned by at most one concept,
+# and every glob in paths must match at least one file.
+#   - id: goal
+#     name: Goal
+#     summary: The only representation of an operator goal.
+#     paths: ["internal/goal/**"]
+#     storage: [goals]          # tables / collections / buckets
+#     env: [GOAL_DB_URL]        # env var names owned
+#     aliases: [objective]
+#     reason: Why it exists and why no existing concept could own it.
+#     rules:
+#       - Short, agent-facing rule.
+concepts:
+  - id: "daemon"
+    name: "Dictation daemon"
+    summary: Python listener that reads the trigger key, records audio, calls the transcription endpoint, types the result, and exposes state on D-Bus; includes the systemd user unit that runs it.
+    reason: The whole dictation pipeline is one process with one lifecycle; the unit file exists only to launch it.
+    paths: ["velma_dictate/**", "systemd/**"]
+    rules:
+      - Nothing listens or records unless the trigger key is held.
+  - id: "extension"
+    name: "GNOME Shell extension"
+    summary: Optional top-bar indicator and preferences UI (JavaScript, GSettings schema) that talks to the daemon over the org.velma.Dictate D-Bus interface.
+    reason: A different language and runtime (GNOME Shell) from the daemon, shipped separately to extensions.gnome.org, and coupled to it only through D-Bus.
+    paths: ["extension/**"]
+    rules:
+      - Talk to the daemon only over D-Bus; never import daemon code.
+
+# Import restrictions: files matching from may not depend on files matching deny.
+#   - id: writes-through-actions
+#     from: ["internal/api/**"]
+#     deny: ["internal/store/**"]
+#     reason: All writes go through internal/actions.
+boundaries: []
+
+# Feature flags; each names its owning concept and an expiry date.
+#   - name: USE_NEW_SCHEDULER
+#     concept: scheduler
+#     purpose: Gate the v2 scheduler during rollout.
+#     expires: 2026-12-01
+flags: []
+
+# Code scheduled for deletion.
+#   - id: old-queue
+#     what: internal/queue (v1 job queue)
+#     paths: ["internal/queue/**"]
+#     replaced_by: scheduler
+#     remove_by: 2026-11-15
+removals: []
+
+limits:
+  file_lines: 1000
+  function_lines: 150
+
+# External tools run by 'arc gate'.
+#   - id: staticcheck
+#     command: ["staticcheck", "./..."]
+#     baseline: true
+checks: []
+
+# true when the repository tracks work in beads: the agent snippet then asks
+# for the bead fields 'arc triage' checks.
+beads: false
