@@ -405,7 +405,9 @@ class VelmaIndicator extends PanelMenu.Button {
             for (const id of this._signalIds) {
                 try {
                     this._proxy.disconnectSignal(id);
-                } catch (e) {}
+                } catch (e) {
+                    console.warn('Failed to disconnect D-Bus signal:', e);
+                }
             }
             this._signalIds = [];
         }
