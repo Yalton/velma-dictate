@@ -5,7 +5,11 @@
     "commit": "agent",
     "push_branch": "agent",
     "push_main": "owner",
-    "merge": "pr",
+    "merge": "agent",
     "default_branch": "master"
+  },
+  "beads": {
+    "database": "velma_dictate",
+    "intake": "marked"
   }
 }
