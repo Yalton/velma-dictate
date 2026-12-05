@@ -1,4 +1,5 @@
 import pytest
+pytest.importorskip("evdev", reason="needs evdev; the fleet worker has no hardware libraries")
 from velma_dictate.typer import ASCII_TO_KEY, WaylandTyper
 from evdev import ecodes
 

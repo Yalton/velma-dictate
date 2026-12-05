@@ -1,5 +1,7 @@
 import json
 import pytest
+pytest.importorskip("evdev", reason="needs evdev; the fleet worker has no hardware libraries")
+pytest.importorskip("requests", reason="needs requests; the fleet worker has no hardware libraries")
 from velma_dictate.dbus_service import (
     DummyDBusService,
     DictateDBusService,
