@@ -3,6 +3,7 @@ import threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import pytest
 
+pytest.importorskip("requests", reason="needs requests; the fleet worker has no hardware libraries")
 from velma_dictate.client import WhisperClient
 
 class FakeWhisperHandler(BaseHTTPRequestHandler):

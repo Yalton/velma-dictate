@@ -3,6 +3,9 @@ import subprocess
 import sys
 import threading
 
+import pytest
+pytest.importorskip("evdev", reason="needs evdev; the fleet worker has no hardware libraries")
+pytest.importorskip("requests", reason="needs requests; the fleet worker has no hardware libraries")
 from evdev import ecodes
 
 from velma_dictate import ptt as ptt_mod
