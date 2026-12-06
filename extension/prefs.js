@@ -228,7 +228,10 @@ export default class VelmaDictatePreferences extends ExtensionPreferences {
                 actionRow.set_subtitle(_('Saved successfully! Restarting daemon...'));
                 try {
                     Gio.Subprocess.new(['systemctl', '--user', 'restart', 'velma-dictate'], Gio.SubprocessFlags.NONE);
-                } catch (e) {}
+                } catch (e) {
+                    console.warn('Failed to restart velma-dictate daemon:', e);
+                    actionRow.set_subtitle(_('Saved, but the daemon restart failed: %s').format(e.message));
+                }
             } else {
                 actionRow.set_subtitle(_('Failed to write configuration files.'));
             }
