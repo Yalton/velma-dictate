@@ -2,13 +2,25 @@ import json
 import pytest
 pytest.importorskip("evdev", reason="needs evdev; the fleet worker has no hardware libraries")
 pytest.importorskip("requests", reason="needs requests; the fleet worker has no hardware libraries")
-from velma_dictate.dbus_service import (
-    DummyDBusService,
-    DictateDBusService,
-    HAS_DASBUS,
-)
+from velma_dictate.dbus_service import DummyDBusService, HAS_DASBUS
+
+if HAS_DASBUS:
+    from velma_dictate.dbus_service import DictateDBusService
+else:
+    DictateDBusService = None
 from velma_dictate.ptt import PushToTalk
 import threading
+
+
+def test_dictate_dbus_service_name_bound_regardless_of_dasbus():
+    # regression for velma-dictate-7rn: the test module must import even
+    # without PyGObject; the live-service name is None then and the
+    # skipif-guarded live test below is the only one allowed to use it.
+    assert HAS_DASBUS in (True, False)
+    if HAS_DASBUS:
+        assert DictateDBusService is not None
+    else:
+        assert DictateDBusService is None
 
 
 def test_dummy_dbus_service():
