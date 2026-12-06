@@ -15,8 +15,14 @@ dependencies = [
     "dasbus"
 ]
 
+[project.optional-dependencies]
+test = ["pytest>=7.0"]
+
 [project.scripts]
 velma-dictate = "velma_dictate.cli:main"
+
+[tool.pytest.ini_options]
+addopts = "-rs"
 
 [tool.setuptools.packages.find]
 include = ["velma_dictate*"]
