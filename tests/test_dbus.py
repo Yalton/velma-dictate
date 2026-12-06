@@ -1,15 +1,23 @@
 import json
 import pytest
-pytest.importorskip("evdev", reason="needs evdev; the fleet worker has no hardware libraries")
-pytest.importorskip("requests", reason="needs requests; the fleet worker has no hardware libraries")
+
 from velma_dictate.dbus_service import DummyDBusService, HAS_DASBUS
 
 if HAS_DASBUS:
     from velma_dictate.dbus_service import DictateDBusService
 else:
     DictateDBusService = None
-from velma_dictate.ptt import PushToTalk
 import threading
+
+
+def _import_ptt():
+    # D-Bus tests that drive the push-to-talk state machine need both evdev
+    # (key codes) and requests (via velma_dictate.ptt -> client). Keep that
+    # skip local so the dbus-only tests below always run.
+    pytest.importorskip("evdev", reason="needs evdev; the fleet worker has no hardware libraries")
+    pytest.importorskip("requests", reason="needs requests; the fleet worker has no hardware libraries")
+    from velma_dictate.ptt import PushToTalk
+    return PushToTalk
 
 
 def test_dictate_dbus_service_name_bound_regardless_of_dasbus():
@@ -79,6 +87,7 @@ class FakeRecorder:
 
 
 def test_ptt_dbus_interaction():
+    PushToTalk = _import_ptt()
     rec = FakeRecorder()
     clips = []
     dummy_dbus = DummyDBusService()
@@ -110,6 +119,7 @@ def test_ptt_dbus_interaction():
 
 
 def test_ptt_dbus_disabled():
+    PushToTalk = _import_ptt()
     rec = FakeRecorder()
     clips = []
     dummy_dbus = DummyDBusService()

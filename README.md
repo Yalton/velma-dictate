@@ -63,7 +63,14 @@ The extension is strictly optional. If the extension is not installed or GNOME S
 
 ## Tests
 
-    python3 -m pytest -q tests
+    python3 -m pytest -q
+
+CI (`.gitea/workflows/ci.yml`) installs the full dependencies and runs the
+whole suite on every push and PR. In a sandbox without the hardware libraries
+(`evdev`, `requests`) or PyGObject, the tests that need them skip (module or
+test level); `pytest -rs` lists exactly which and why. Everything that does
+not need them — the dbus-only tests, including the velma-dictate-7rn
+regression test — always runs.
 
 Legacy `max_hold_seconds` settings are ignored. The HTTP connection timeout is
 10 seconds; the response wait is unlimited by default so cold model loads can finish.
