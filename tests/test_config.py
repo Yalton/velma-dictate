@@ -9,7 +9,7 @@ from velma_dictate.config import DictateConfig, load_auth_token, save_auth_token
 def test_dictate_config_defaults():
     cfg = DictateConfig()
     assert cfg.model == "parakeet"
-    assert "8001" in cfg.endpoint_url
+    assert "8003" in cfg.endpoint_url
     assert cfg.sample_rate == 16000
     assert cfg.trigger_key == "KEY_RIGHTCTRL"
 

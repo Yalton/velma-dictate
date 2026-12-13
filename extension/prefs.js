@@ -18,7 +18,7 @@ function getTokenFile() {
 
 function loadConfig() {
     const cfg = {
-        endpoint_url: 'http://192.168.50.210:8001/v1/audio/transcriptions',
+        endpoint_url: 'http://mlbox.lan:8003/v1/audio/transcriptions',
         model: 'parakeet',
         language: '',
         trigger_key: 'KEY_RIGHTCTRL',
