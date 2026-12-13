@@ -107,6 +107,7 @@ concepts:
     summary: Python listener that reads the trigger key, records audio, calls the transcription endpoint, types the result, and exposes state on D-Bus; includes the systemd user unit that runs it.
     reason: The whole dictation pipeline is one process with one lifecycle; the unit file exists only to launch it.
     paths: ["velma_dictate/**", "systemd/**"]
+    kind: entrypoint  # started by the systemd user unit and the launcher; nothing imports it
     rules:
       - Nothing listens or records unless the trigger key is held.
   - id: "extension"

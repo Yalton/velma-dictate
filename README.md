@@ -34,6 +34,16 @@ named `velma-dictate-keyboard`, which the listener ignores.
 default `KEY_RIGHTCTRL`), `min_hold_seconds`, `silence_seconds` (default 15), `silence_threshold` (16-bit RMS, default 300),
 `transcription_timeout_seconds` (default null: wait for model loading and transcription),
 `max_output_chars` (default null: unlimited), `feedback_sound`, `endpoint_url`, `model`, `language`.
+`replacements` (default `{}`): words the model mishears, heard form to correct form,
+applied to each transcript before it is typed. A heard form matches only as a whole word or
+phrase, in any letter case, for example:
+
+```json
+"replacements": {"4.io": "Forgejo", "Vicuña": "Vikunja", "Papula": "Vapula"}
+```
+
+Add a common word (such as "zero") only if you accept that it is replaced everywhere. The
+endpoint's Whisper-style `prompt` field is not used: Parakeet ignores it.
 Bearer token: `~/.config/velma-dictate/token` (mode 0600).
 
 ## GNOME Shell Extension (Optional)

@@ -15,6 +15,6 @@ the section.
 
 | Concept | Owns paths | Storage | Env | Summary |
 |---|---|---|---|---|
-| daemon (Dictation daemon) | `velma_dictate/**`, `systemd/**` |  |  | Python listener that reads the trigger key, records audio, calls the transcription endpoint, types the result, and exposes state on D-Bus; includes the systemd user unit that runs it. *Why:* The whole dictation pipeline is one process with one lifecycle; the unit file exists only to launch it. |
+| daemon (Dictation daemon) | `velma_dictate/**`, `systemd/**` |  |  | Python listener that reads the trigger key, records audio, calls the transcription endpoint, types the result, and exposes state on D-Bus; includes the systemd user unit that runs it. *Why:* The whole dictation pipeline is one process with one lifecycle; the unit file exists only to launch it. *Kind:* entrypoint. |
 | extension (GNOME Shell extension) | `extension/**` |  |  | Optional top-bar indicator and preferences UI (JavaScript, GSettings schema) that talks to the daemon over the org.velma.Dictate D-Bus interface. *Why:* A different language and runtime (GNOME Shell) from the daemon, shipped separately to extensions.gnome.org, and coupled to it only through D-Bus. |
 <!-- arc:end -->

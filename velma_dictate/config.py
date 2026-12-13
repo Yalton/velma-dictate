@@ -1,9 +1,9 @@
 import json
 import os
 import stat
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import Dict, Optional
 
 DEFAULT_CONFIG_DIR = Path.home() / ".config" / "velma-dictate"
 DEFAULT_CONFIG_PATH = DEFAULT_CONFIG_DIR / "config.json"
@@ -28,6 +28,9 @@ class DictateConfig:
     # Upper bound on characters typed from one clip.
     max_output_chars: Optional[int] = None
     feedback_sound: bool = True
+    # Heard form -> correct form, applied to each transcript before typing;
+    # see replacements.py for the matching rules.
+    replacements: Dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def load(cls, config_path: Optional[Path] = None) -> "DictateConfig":
@@ -59,6 +62,7 @@ class DictateConfig:
             "transcription_timeout_seconds": self.transcription_timeout_seconds,
             "max_output_chars": self.max_output_chars,
             "feedback_sound": self.feedback_sound,
+            "replacements": self.replacements,
         }
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)

@@ -29,6 +29,7 @@ from .config import DictateConfig, load_auth_token
 from .dbus_service import DBusPublisher
 from .feedback import cue_busy, cue_start, cue_stop
 from .recorder import HoldRecorder
+from .replacements import compile_replacements
 from .typer import VIRTUAL_KEYBOARD_NAME, WaylandTyper
 
 LOCK_PATH = f"/run/user/{os.getuid()}/velma-dictate.lock"
@@ -183,6 +184,11 @@ def run_listener(cfg: DictateConfig) -> int:
     token = load_auth_token(cfg.token_path)
     client = WhisperClient(cfg.endpoint_url, token, model=cfg.model, language=cfg.language,
                            timeout_seconds=cfg.transcription_timeout_seconds)
+    try:
+        correct = compile_replacements(cfg.replacements)
+    except (TypeError, ValueError) as e:
+        print(f"Bad replacements in config: {e}", file=sys.stderr)
+        return 2
     typer = WaylandTyper()
     recorder = HoldRecorder(cfg.sample_rate, cfg.silence_threshold)
     busy = threading.Event()
@@ -199,7 +205,7 @@ def run_listener(cfg: DictateConfig) -> int:
                 dbus_service.notify_state("transcribing")
             text = client.transcribe(pcm_to_wav_bytes(pcm, cfg.sample_rate))
             latency_ms = (time.monotonic() - t0) * 1000
-            text = " ".join(text.split())[: cfg.max_output_chars]
+            text = correct(" ".join(text.split()))[: cfg.max_output_chars]
             if text and not cancel_typing.is_set():
                 if dbus_service is not None:
                     dbus_service.notify_state("typing")
