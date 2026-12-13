@@ -1,7 +1,7 @@
 # velma-dictate
 
-Push-to-talk dictation for GNOME on Wayland, using the Parakeet/Whisper
-endpoint on mlbox (`http://192.168.50.210:8001/v1/audio/transcriptions`).
+Push-to-talk dictation for GNOME on Wayland, using the Parakeet
+endpoint on mlbox (`http://mlbox.lan:8003/v1/audio/transcriptions`).
 
 **Hold Right Ctrl, speak, release.** The clip is transcribed once and typed
 once into the focused window. Nothing listens unless the key is held.

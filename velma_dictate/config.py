@@ -12,7 +12,7 @@ DEFAULT_TOKEN_PATH = DEFAULT_CONFIG_DIR / "token"
 
 @dataclass
 class DictateConfig:
-    endpoint_url: str = "http://192.168.50.210:8001/v1/audio/transcriptions"
+    endpoint_url: str = "http://mlbox.lan:8003/v1/audio/transcriptions"
     model: str = "parakeet"
     language: str = ""
     token_path: Path = DEFAULT_TOKEN_PATH
